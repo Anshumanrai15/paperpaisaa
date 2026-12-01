@@ -1,0 +1,15 @@
+# Optional: deploy from the command line with `npx wrangler deploy` (run inside this folder),
+# then `npx wrangler secret put GITHUB_TOKEN`. Or paste worker.js into the Cloudflare dashboard.
+name = "paperpaisaa-timer"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+REPO = "Anshumanrai15/paperpaisaa"
+
+[triggers]
+# UTC times. India is UTC+5:30.
+crons = [
+  "50 12-23 * * MON-FRI",  # 18:20 to 05:20 IST
+  "50 0-4 * * TUE-SAT",    # 06:20 to 10:20 IST the next morning
+]

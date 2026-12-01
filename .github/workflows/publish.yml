@@ -73,7 +73,7 @@ jobs:
           echo "Downloaded $n instruments"
           test "$n" -ge 90
       - name: Remove CSV copies to keep the site small
-        run: rm -rf data/csv .github
+        run: rm -rf data/csv .github cloudflare
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
