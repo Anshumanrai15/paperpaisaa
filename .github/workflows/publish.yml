@@ -8,6 +8,8 @@
 #  2. After every publish, the live site is checked again. If it still doesn't have NSE's latest prices,
 #     the run fails and a GitHub issue titled "Prices are not up to date" is opened, which notifies the
 #     repository owner by email. The issue closes itself once prices are current again.
+#  GitHub often delays or drops scheduled runs on small repos, so an outside timer (cron-job.org) also
+#  starts this workflow every hour with only_if_stale=true; whichever arrives first does the update.
 #  3. Each run renews the schedule, so GitHub never switches it off after 60 quiet days.
 name: Update data and publish site
 
@@ -16,7 +18,12 @@ on:
     - cron: '47 12 * * 1-5'    # 18:17 IST, Mon–Fri, after market close
     - cron: '17 13-23 * * 1-5' # then hourly, 18:47 IST to 04:47 IST
     - cron: '17 0-4 * * 2-6'   # and 05:47 IST to 09:47 IST the next morning
-  workflow_dispatch:           # "Run workflow" button in the Actions tab
+  workflow_dispatch:           # "Run workflow" button in the Actions tab, or the outside timer (cron-job.org)
+    inputs:
+      only_if_stale:
+        description: 'Skip the rebuild when the site already has NSE''s latest prices'
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -47,7 +54,7 @@ jobs:
 
   build:
     needs: check
-    if: github.event_name != 'schedule' || needs.check.outputs.stale == 'true'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.only_if_stale) || needs.check.outputs.stale == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
